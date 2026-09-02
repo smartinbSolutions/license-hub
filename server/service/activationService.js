@@ -82,6 +82,7 @@ export async function activateLicense(request) {
     expiresAt: license.expiresAt,
     maxDevices: license.maxDevices,
     planId: license.planId,
+    features: license.features ?? [],
   };
   await recordAttempt(activationAttempts, request, true);
   await licenses.updateOne(
