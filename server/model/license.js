@@ -5,6 +5,10 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const PRODUCTS = { POS: "pos", ERP: "erp" };
 export const ERP_REGIONS = { SY: "sy", TR: "tr" };
 export const ERP_MODULES = ["accounting", "inventory", "hr", "pos", "restaurant", "maintenance"];
+export const FEATURES = {
+  CLOUD_BACKUP: "cloud_backup",
+};
+
 export const writableLicenseFields = [
   "licenseKey",
   "customerName",
@@ -21,6 +25,7 @@ export const writableLicenseFields = [
   "product",
   "region",
   "modules",
+  "features",
 ];
 
 export function now() {
@@ -87,7 +92,6 @@ export function sanitizeLicenseInput(input, plan) {
     product,
     region,
     modules,
-
     licenseKey: String(input.licenseKey || generateLicenseKey(defaultPrefix))
       .trim()
       .toUpperCase(),
@@ -102,6 +106,7 @@ export function sanitizeLicenseInput(input, plan) {
     status: input.status || "active",
 
     maxDevices: Math.max(1, Number(input.maxDevices || plan?.maxDevices || 1)),
+    features: Array.isArray(input.features) ? input.features : plan?.features || [],
 
     perpetual,
     startsAt: startsAt.toISOString(),
@@ -163,6 +168,7 @@ export function sanitizeLicenseUpdates(input) {
   if (updates.product) updates.product = String(updates.product).toLowerCase();
   if (updates.region) updates.region = String(updates.region).toLowerCase();
   if (updates.modules && !Array.isArray(updates.modules)) updates.modules = [];
+  if (updates.features && !Array.isArray(updates.features)) updates.features = [];
 
   return updates;
 }

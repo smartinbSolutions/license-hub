@@ -134,6 +134,9 @@ export const updateLicense = async ({ id, input }) => {
     if (existing.product === "erp" && input.modules === undefined) {
       updates.modules = plan.modules || [];
     }
+    if (input.features === undefined) {
+      updates.features = plan.features || [];
+    }
 
     // Plan change carries its duration policy over, unless the caller
     // explicitly set perpetual/expiresAt in the same request.

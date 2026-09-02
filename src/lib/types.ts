@@ -22,6 +22,7 @@ export interface License {
   expiresAt: string | null;
   notes?: string;
   activations: Activation[];
+  features: string[];
   createdAt: string;
   updatedAt: string;
   createdBy?: string;

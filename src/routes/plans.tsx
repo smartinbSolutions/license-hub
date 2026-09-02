@@ -15,11 +15,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { createPlan, deletePlan, listPlans, updatePlan } from "@/lib/plan-service";
 import GlobalDeleteModal from "@/components/ui/global-delete-modal";
+import { FEATURE_LABELS, FEATURES } from "@/lib/license-features";
 
 export const Route = createFileRoute("/plans")({
   component: () => (
@@ -273,14 +273,13 @@ function PlanDialog({
   onSave: (p: Plan) => void;
 }) {
   const [draft, setDraft] = useState<Plan | null>(plan);
-  const [featuresText, setFeaturesText] = useState("");
+
   // Remembers the last non-perpetual duration so toggling perpetual off
   // and back on doesn't lose whatever the admin had typed.
   const [lastDuration, setLastDuration] = useState(365);
 
   useEffect(() => {
     setDraft(plan);
-    setFeaturesText(plan?.features?.join("\n") ?? "");
     if (plan?.durationDays) setLastDuration(plan.durationDays);
   }, [plan]);
   if (!draft) return null;
@@ -361,22 +360,25 @@ function PlanDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Features (one per line)</Label>
-            <Textarea
-              rows={4}
-              value={featuresText}
-              onChange={(e) => {
-                const nextFeaturesText = e.target.value;
-                setFeaturesText(nextFeaturesText);
-                setDraft({
-                  ...draft,
-                  features: nextFeaturesText
-                    .split("\n")
-                    .map((f) => f.trim())
-                    .filter(Boolean),
-                });
-              }}
-            />
+            <Label>Features</Label>
+            <div className="space-y-2 rounded-md border border-border p-3">
+              {Object.values(FEATURES).map((feature) => (
+                <div key={feature} className="flex items-center justify-between">
+                  <Label className="cursor-pointer font-normal">
+                    {FEATURE_LABELS[feature] ?? feature}
+                  </Label>
+                  <Switch
+                    checked={draft.features?.includes(feature) ?? false}
+                    onCheckedChange={(checked) => {
+                      const next = checked
+                        ? [...(draft.features ?? []), feature]
+                        : (draft.features ?? []).filter((f) => f !== feature);
+                      setDraft({ ...draft, features: next });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
           <div className="flex items-center justify-between rounded-md border border-border p-3">
             <div>
@@ -399,10 +401,6 @@ function PlanDialog({
             onClick={() =>
               onSave({
                 ...draft,
-                features: featuresText
-                  .split("\n")
-                  .map((f) => f.trim())
-                  .filter(Boolean),
                 updatedAt: new Date().toISOString(),
               })
             }
