@@ -83,6 +83,7 @@ export async function activateLicense(request) {
     maxDevices: license.maxDevices,
     planId: license.planId,
     features: license.features ?? [],
+    cloudBackupRetentionDays: license.cloudBackupRetentionDays ?? 30,
   };
   await recordAttempt(activationAttempts, request, true);
   await licenses.updateOne(

@@ -26,6 +26,7 @@ export const writableLicenseFields = [
   "region",
   "modules",
   "features",
+  "cloudBackupRetentionDays",
 ];
 
 export function now() {
@@ -107,7 +108,8 @@ export function sanitizeLicenseInput(input, plan) {
 
     maxDevices: Math.max(1, Number(input.maxDevices || plan?.maxDevices || 1)),
     features: Array.isArray(input.features) ? input.features : plan?.features || [],
-
+    cloudBackupRetentionDays:
+      input.cloudBackupRetentionDays ?? plan?.cloudBackupRetentionDays ?? 30,
     perpetual,
     startsAt: startsAt.toISOString(),
     expiresAt: expiresAt ? expiresAt.toISOString() : null,
@@ -169,6 +171,9 @@ export function sanitizeLicenseUpdates(input) {
   if (updates.region) updates.region = String(updates.region).toLowerCase();
   if (updates.modules && !Array.isArray(updates.modules)) updates.modules = [];
   if (updates.features && !Array.isArray(updates.features)) updates.features = [];
+  if (updates.cloudBackupRetentionDays !== undefined) {
+    updates.cloudBackupRetentionDays = Math.max(1, Number(updates.cloudBackupRetentionDays) || 30);
+  }
 
   return updates;
 }

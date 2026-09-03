@@ -1,6 +1,7 @@
 import { MongoClient } from "mongodb";
 
-const defaultUri = "mongodb+srv://darkhorror827_db_user:p5ec9mARV6yr9ZdH@license.7h9pjjv.mongodb.net/";
+const defaultUri =
+  "mongodb+srv://darkhorror827_db_user:p5ec9mARV6yr9ZdH@license.7h9pjjv.mongodb.net/";
 
 const mongoUri = process.env.MONGODB_URI ?? defaultUri;
 
@@ -41,6 +42,8 @@ export async function getCollections() {
     adminSessions: db.collection("adminSessions"),
 
     adminPasswordResets: db.collection("adminPasswordResets"),
+
+    cloudBackups: db.collection("cloudBackups"),
   };
 }
 
@@ -53,6 +56,7 @@ export async function ensureIndexes() {
     adminUsers,
     adminSessions,
     adminPasswordResets,
+    cloudBackups,
   } = await getCollections();
 
   await Promise.all([
@@ -81,5 +85,7 @@ export async function ensureIndexes() {
     adminPasswordResets.createIndex({ token: 1 }, { unique: true }),
 
     adminPasswordResets.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+
+    cloudBackups.createIndex({ licenseKey: 1, deviceHash: 1, uploadedAt: -1 }),
   ]);
 }

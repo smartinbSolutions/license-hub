@@ -8,6 +8,7 @@ import { authRouter } from "./route/authRoutes.js";
 import { licenseRouter } from "./route/licenseRoutes.js";
 import { planRouter } from "./route/planRoutes.js";
 import { ensureDefaultAdmin } from "./service/authService.js";
+import { BackupRoutes } from "./route/BackupRoutes.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 8787);
@@ -25,6 +26,7 @@ app.use("/api/plans", requireAdmin, planRouter);
 app.use("/api/licenses", requireAdmin, licenseRouter);
 app.use("/api/audit-logs", requireAdmin, auditLogRouter);
 app.use("/api/activation-attempts", requireAdmin, activationAttemptRouter);
+app.use("/api/backups", BackupRoutes);
 
 app.use((error, _req, res, _next) => {
   console.error(error);

@@ -20,6 +20,15 @@ import { toast } from "sonner";
 import { createPlan, deletePlan, listPlans, updatePlan } from "@/lib/plan-service";
 import GlobalDeleteModal from "@/components/ui/global-delete-modal";
 import { FEATURE_LABELS, FEATURES } from "@/lib/license-features";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const RETENTION_PRESETS = [7, 30, 90, 180, 365];
 
 export const Route = createFileRoute("/plans")({
   component: () => (
@@ -62,6 +71,7 @@ function Plans() {
       price: 0,
       currency: "USD",
       features: [],
+      cloudBackupRetentionDays: 30,
       status: "active",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -363,19 +373,76 @@ function PlanDialog({
             <Label>Features</Label>
             <div className="space-y-2 rounded-md border border-border p-3">
               {Object.values(FEATURES).map((feature) => (
-                <div key={feature} className="flex items-center justify-between">
-                  <Label className="cursor-pointer font-normal">
-                    {FEATURE_LABELS[feature] ?? feature}
-                  </Label>
-                  <Switch
-                    checked={draft.features?.includes(feature) ?? false}
-                    onCheckedChange={(checked) => {
-                      const next = checked
-                        ? [...(draft.features ?? []), feature]
-                        : (draft.features ?? []).filter((f) => f !== feature);
-                      setDraft({ ...draft, features: next });
-                    }}
-                  />
+                <div key={feature}>
+                  <div className="flex items-center justify-between">
+                    <Label className="cursor-pointer font-normal">
+                      {FEATURE_LABELS[feature] ?? feature}
+                    </Label>
+                    <Switch
+                      checked={draft.features?.includes(feature) ?? false}
+                      onCheckedChange={(checked) => {
+                        const next = checked
+                          ? [...(draft.features ?? []), feature]
+                          : (draft.features ?? []).filter((f) => f !== feature);
+                        setDraft({ ...draft, features: next });
+                      }}
+                    />
+                  </div>
+                  {feature === FEATURES.CLOUD_BACKUP &&
+                    draft.features?.includes(FEATURES.CLOUD_BACKUP) && (
+                      <div className="mt-2 space-y-2 pl-1">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs font-normal text-muted-foreground">
+                            Retention
+                          </Label>
+                          <Select
+                            value={
+                              RETENTION_PRESETS.includes(draft.cloudBackupRetentionDays ?? 30)
+                                ? String(draft.cloudBackupRetentionDays ?? 30)
+                                : "custom"
+                            }
+                            onValueChange={(v) =>
+                              setDraft({
+                                ...draft,
+                                cloudBackupRetentionDays:
+                                  v === "custom"
+                                    ? (draft.cloudBackupRetentionDays ?? 30)
+                                    : Number(v),
+                              })
+                            }
+                          >
+                            <SelectTrigger className="h-8 w-36">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="7">1 week</SelectItem>
+                              <SelectItem value="30">1 month</SelectItem>
+                              <SelectItem value="90">3 months</SelectItem>
+                              <SelectItem value="180">6 months</SelectItem>
+                              <SelectItem value="365">1 year</SelectItem>
+                              <SelectItem value="custom">Custom</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        {!RETENTION_PRESETS.includes(draft.cloudBackupRetentionDays ?? 30) && (
+                          <div className="flex items-center justify-end gap-2">
+                            <Input
+                              type="number"
+                              min={1}
+                              className="h-8 w-20"
+                              value={draft.cloudBackupRetentionDays ?? 30}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  cloudBackupRetentionDays: Number(e.target.value),
+                                })
+                              }
+                            />
+                            <span className="text-xs text-muted-foreground">days</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                 </div>
               ))}
             </div>

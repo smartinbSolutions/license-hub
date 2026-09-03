@@ -9,6 +9,7 @@ export const writablePlanFields = [
   "price",
   "currency",
   "features",
+  "cloudBackupRetentionDays",
   "status",
 ];
 
@@ -28,6 +29,7 @@ export function sanitizePlanInput(input) {
     features: Array.isArray(input.features)
       ? input.features.map((feature) => String(feature).trim()).filter(Boolean)
       : [],
+    cloudBackupRetentionDays: Math.max(1, Number(input.cloudBackupRetentionDays || 30)),
     status: input.status === "inactive" ? "inactive" : "active",
   };
 }
@@ -54,6 +56,9 @@ export function sanitizePlanUpdates(input) {
     updates.features = Array.isArray(updates.features)
       ? updates.features.map((feature) => String(feature).trim()).filter(Boolean)
       : [];
+  }
+  if (updates.cloudBackupRetentionDays !== undefined) {
+    updates.cloudBackupRetentionDays = Math.max(1, Number(updates.cloudBackupRetentionDays));
   }
   if (updates.status !== undefined) {
     updates.status = updates.status === "inactive" ? "inactive" : "active";

@@ -23,6 +23,7 @@ export interface License {
   notes?: string;
   activations: Activation[];
   features: string[];
+  cloudBackupRetentionDays?: number;
   createdAt: string;
   updatedAt: string;
   createdBy?: string;
@@ -38,6 +39,7 @@ export interface Plan {
   price: number;
   currency: string;
   features: string[];
+  cloudBackupRetentionDays?: number;
   status: "active" | "inactive";
   createdAt: string;
   updatedAt: string;

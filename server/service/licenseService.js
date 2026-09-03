@@ -137,6 +137,9 @@ export const updateLicense = async ({ id, input }) => {
     if (input.features === undefined) {
       updates.features = plan.features || [];
     }
+    if (input.cloudBackupRetentionDays === undefined) {
+      updates.cloudBackupRetentionDays = plan.cloudBackupRetentionDays ?? 30;
+    }
 
     // Plan change carries its duration policy over, unless the caller
     // explicitly set perpetual/expiresAt in the same request.
