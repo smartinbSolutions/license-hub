@@ -56,7 +56,7 @@ function Plans() {
       setLoading(false);
     }
   }
-  console.log(plans, "plans");
+
   useEffect(() => {
     void refreshPlans();
   }, []);
@@ -306,7 +306,13 @@ function PlanDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          if ((e.target as HTMLElement).closest("[data-radix-select-content]")) {
+            e.preventDefault();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{plan?.name ? "Edit plan" : "New plan"}</DialogTitle>
         </DialogHeader>

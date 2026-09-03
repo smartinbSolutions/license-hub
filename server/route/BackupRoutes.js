@@ -1,6 +1,11 @@
 import { Router } from "express";
 import multer from "multer";
-import { uploadBackup, listCloudBackups } from "../service/BackupService.js";
+import fs from "node:fs";
+import {
+  uploadBackup,
+  listCloudBackups,
+  getCloudBackupForDownload,
+} from "../service/BackupService.js";
 
 // Memory storage, not disk storage — with multer's diskStorage, fields
 // sent AFTER the file part in the multipart stream aren't available yet
@@ -41,6 +46,27 @@ BackupRoutes.get("/list", async (req, res, next) => {
     const { licenseKey, deviceHash } = req.query ?? {};
     const backups = await listCloudBackups({ licenseKey, deviceHash });
     res.json({ backups });
+  } catch (error) {
+    next(error);
+  }
+});
+
+BackupRoutes.get("/download/:backupId", async (req, res, next) => {
+  try {
+    const { licenseKey, deviceHash } = req.query ?? {};
+    const { backupId } = req.params;
+
+    const record = await getCloudBackupForDownload({
+      licenseKey,
+      deviceHash,
+      backupId,
+    });
+
+    if (!fs.existsSync(record.filePath)) {
+      return res.status(404).json({ error: "backup_file_missing" });
+    }
+
+    res.download(record.filePath, record.fileName);
   } catch (error) {
     next(error);
   }

@@ -106,6 +106,46 @@ export async function uploadBackup({ licenseKey, deviceHash, fileBuffer, origina
   };
 }
 
+/**
+ * Resolves one specific backup record for download, verifying the
+ * requesting license+device actually owns it — not just any activated
+ * device on the license, and not any record with a matching id from a
+ * different license entirely.
+ */
+export async function getCloudBackupForDownload({ licenseKey, deviceHash, backupId }) {
+  if (!licenseKey || !deviceHash || !backupId) {
+    throw badRequest("missing_fields");
+  }
+
+  const { licenses, cloudBackups } = await getCollections();
+
+  const key = String(licenseKey).trim().toUpperCase();
+  const license = withoutMongoId(await licenses.findOne({ licenseKey: key }));
+
+  if (!license) {
+    throw notFound("license_not_found");
+  }
+
+  const isActivatedDevice = (license.activations ?? []).some(
+    (activation) => activation.deviceHash === deviceHash,
+  );
+  if (!isActivatedDevice) {
+    throw forbidden("device_not_activated");
+  }
+
+  const record = await cloudBackups.findOne({
+    id: backupId,
+    licenseKey: key,
+    deviceHash,
+  });
+
+  if (!record) {
+    throw notFound("backup_not_found");
+  }
+
+  return record;
+}
+
 async function cleanupOldBackups({ cloudBackups, licenseKey, deviceHash, retentionDays }) {
   const cutoff = new Date(Date.now() - retentionDays * 86400_000).toISOString();
 
