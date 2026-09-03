@@ -1,6 +1,6 @@
 import { Router } from "express";
 import multer from "multer";
-import { uploadBackup, listCloudBackups } from "../service/backupUploadService.js";
+import { uploadBackup, listCloudBackups } from "../service/BackupService.js";
 
 // Memory storage, not disk storage — with multer's diskStorage, fields
 // sent AFTER the file part in the multipart stream aren't available yet
