@@ -21,10 +21,9 @@ function startOfUtcDay(date) {
   return d;
 }
 
-function deviceStorageDir(deviceHash) {
-  return path.join(STORAGE_ROOT, deviceHash);
+function deviceStorageDir(licenseId, deviceHash) {
+  return path.join(STORAGE_ROOT, licenseId, deviceHash);
 }
-
 /**
  * Uploads one backup file for an already-activated device. Enforces:
  * - the license actually has the cloud_backup feature
@@ -72,7 +71,7 @@ export async function uploadBackup({ licenseKey, deviceHash, fileBuffer, origina
     throw conflict("already_uploaded_today");
   }
 
-  const targetDir = deviceStorageDir(deviceHash);
+  const targetDir = deviceStorageDir(license.id, deviceHash);
   await fs.mkdir(targetDir, { recursive: true });
 
   const timestamp = now().replace(/[:.]/g, "-");
