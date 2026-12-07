@@ -30,4 +30,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.env.example
+
+# Secrets and server data
+.env
+server/keys/private.pem
+storage

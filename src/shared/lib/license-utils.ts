@@ -1,4 +1,4 @@
-import type { License } from "./types";
+import type { License } from "@/shared/types";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -19,6 +19,7 @@ export function generateLicenseKey(prefix = "POS"): string {
 }
 
 export function isExpired(license: Pick<License, "expiresAt">): boolean {
+  if (!license.expiresAt) return false;
   return new Date(license.expiresAt).getTime() < Date.now();
 }
 

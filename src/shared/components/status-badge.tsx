@@ -1,4 +1,4 @@
-import type { LicenseStatus } from "@/lib/types";
+import type { LicenseStatus } from "@/shared/types";
 
 const map: Record<LicenseStatus, { label: string; className: string }> = {
   active: {

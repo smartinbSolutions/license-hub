@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { API_BASE_URL } from "./api-config";
+import { API_BASE_URL } from "@/shared/api/api-config";
 
 export interface AdminUser {
   id: string;

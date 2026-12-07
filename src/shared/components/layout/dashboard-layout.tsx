@@ -2,15 +2,14 @@ import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   KeyRound,
-  Monitor,
-  Package,
+  HardDrive,
   ScrollText,
   Settings,
   LogOut,
   Loader2,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/shared/auth/auth-context";
 import { useEffect } from "react";
 import {
   DropdownMenu,
@@ -29,32 +28,13 @@ const navGroups = [
     items: [
       { to: "/", label: "Overview", icon: LayoutDashboard, exact: true },
       { to: "/licenses", label: "Licenses", icon: KeyRound },
-      { to: "/devices", label: "Devices", icon: Monitor },
-      { to: "/plans", label: "Plans", icon: Package },
+      { to: "/backups", label: "Backups", icon: HardDrive },
     ],
   },
-  // {
-  //   title: "SY ERP",
-  //   items: [
-  //     { to: "/sy-erp", label: "Overview", icon: LayoutDashboard, exact: true },
-  //     { to: "/sy-erp/licenses", label: "Licenses", icon: KeyRound },
-  //     { to: "/sy-erp/devices", label: "Devices", icon: Monitor },
-  //     { to: "/sy-erp/plans", label: "Plans", icon: Package },
-  //   ],
-  // },
-  // {
-  //   title: "TR ERP",
-  //   items: [
-  //     { to: "/tr-erp", label: "Overview", icon: LayoutDashboard, exact: true },
-  //     { to: "/tr-erp/licenses", label: "Licenses", icon: KeyRound },
-  //     { to: "/tr-erp/devices", label: "Devices", icon: Monitor },
-  //     { to: "/tr-erp/plans", label: "Plans", icon: Package },
-  //   ],
-  // },
   {
     title: "Administration",
     items: [
-      { to: "/audit", label: "Audit log", icon: ScrollText },
+      { to: "/audit", label: "Activity", icon: ScrollText },
       { to: "/settings", label: "Settings", icon: Settings },
     ],
   },
@@ -131,7 +111,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
         </nav>
         <div className="border-t border-border p-3">
           <div className="rounded-md bg-muted/60 px-3 py-2 text-[11px] text-muted-foreground">
-            Devices stay licensed offline. Revocations take effect on next reconnect.
+            Devices stay licensed offline once activated.
           </div>
         </div>
       </aside>

@@ -10,32 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as PlansRouteImport } from './routes/plans'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as LicensesRouteImport } from './routes/licenses'
-import { Route as DevicesRouteImport } from './routes/devices'
+import { Route as BackupsRouteImport } from './routes/backups'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TrErpIndexRouteImport } from './routes/tr-erp/index'
-import { Route as SyErpIndexRouteImport } from './routes/sy-erp/index'
-import { Route as TrErpPlansRouteImport } from './routes/tr-erp/plans'
-import { Route as TrErpLicensesRouteImport } from './routes/tr-erp/licenses'
-import { Route as TrErpDevicesRouteImport } from './routes/tr-erp/devices'
-import { Route as SyErpPlansRouteImport } from './routes/sy-erp/plans'
-import { Route as SyErpLicensesRouteImport } from './routes/sy-erp/licenses'
-import { Route as SyErpDevicesRouteImport } from './routes/sy-erp/devices'
-import { Route as LicensesIdRouteImport } from './routes/licenses.$id.tsx'
-import { Route as TrErpLicensesIdRouteImport } from './routes/tr-erp/licenses.$id'
-import { Route as SyErpLicensesIdRouteImport } from './routes/sy-erp/licenses.$id'
+import { Route as LicensesIndexRouteImport } from './routes/licenses/index'
+import { Route as LicensesIdRouteImport } from './routes/licenses/$id'
 
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlansRoute = PlansRouteImport.update({
-  id: '/plans',
-  path: '/plans',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -43,14 +27,9 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LicensesRoute = LicensesRouteImport.update({
-  id: '/licenses',
-  path: '/licenses',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DevicesRoute = DevicesRouteImport.update({
-  id: '/devices',
-  path: '/devices',
+const BackupsRoute = BackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuditRoute = AuditRouteImport.update({
@@ -63,202 +42,83 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TrErpIndexRoute = TrErpIndexRouteImport.update({
-  id: '/tr-erp/',
-  path: '/tr-erp/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SyErpIndexRoute = SyErpIndexRouteImport.update({
-  id: '/sy-erp/',
-  path: '/sy-erp/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrErpPlansRoute = TrErpPlansRouteImport.update({
-  id: '/tr-erp/plans',
-  path: '/tr-erp/plans',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrErpLicensesRoute = TrErpLicensesRouteImport.update({
-  id: '/tr-erp/licenses',
-  path: '/tr-erp/licenses',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrErpDevicesRoute = TrErpDevicesRouteImport.update({
-  id: '/tr-erp/devices',
-  path: '/tr-erp/devices',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SyErpPlansRoute = SyErpPlansRouteImport.update({
-  id: '/sy-erp/plans',
-  path: '/sy-erp/plans',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SyErpLicensesRoute = SyErpLicensesRouteImport.update({
-  id: '/sy-erp/licenses',
-  path: '/sy-erp/licenses',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SyErpDevicesRoute = SyErpDevicesRouteImport.update({
-  id: '/sy-erp/devices',
-  path: '/sy-erp/devices',
+const LicensesIndexRoute = LicensesIndexRouteImport.update({
+  id: '/licenses/',
+  path: '/licenses/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LicensesIdRoute = LicensesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => LicensesRoute,
-} as any)
-const TrErpLicensesIdRoute = TrErpLicensesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => TrErpLicensesRoute,
-} as any)
-const SyErpLicensesIdRoute = SyErpLicensesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => SyErpLicensesRoute,
+  id: '/licenses/$id',
+  path: '/licenses/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/audit': typeof AuditRoute
-  '/devices': typeof DevicesRoute
-  '/licenses': typeof LicensesRouteWithChildren
+  '/backups': typeof BackupsRoute
   '/login': typeof LoginRoute
-  '/plans': typeof PlansRoute
   '/settings': typeof SettingsRoute
   '/licenses/$id': typeof LicensesIdRoute
-  '/sy-erp/devices': typeof SyErpDevicesRoute
-  '/sy-erp/licenses': typeof SyErpLicensesRouteWithChildren
-  '/sy-erp/plans': typeof SyErpPlansRoute
-  '/tr-erp/devices': typeof TrErpDevicesRoute
-  '/tr-erp/licenses': typeof TrErpLicensesRouteWithChildren
-  '/tr-erp/plans': typeof TrErpPlansRoute
-  '/sy-erp/': typeof SyErpIndexRoute
-  '/tr-erp/': typeof TrErpIndexRoute
-  '/sy-erp/licenses/$id': typeof SyErpLicensesIdRoute
-  '/tr-erp/licenses/$id': typeof TrErpLicensesIdRoute
+  '/licenses/': typeof LicensesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/audit': typeof AuditRoute
-  '/devices': typeof DevicesRoute
-  '/licenses': typeof LicensesRouteWithChildren
+  '/backups': typeof BackupsRoute
   '/login': typeof LoginRoute
-  '/plans': typeof PlansRoute
   '/settings': typeof SettingsRoute
   '/licenses/$id': typeof LicensesIdRoute
-  '/sy-erp/devices': typeof SyErpDevicesRoute
-  '/sy-erp/licenses': typeof SyErpLicensesRouteWithChildren
-  '/sy-erp/plans': typeof SyErpPlansRoute
-  '/tr-erp/devices': typeof TrErpDevicesRoute
-  '/tr-erp/licenses': typeof TrErpLicensesRouteWithChildren
-  '/tr-erp/plans': typeof TrErpPlansRoute
-  '/sy-erp': typeof SyErpIndexRoute
-  '/tr-erp': typeof TrErpIndexRoute
-  '/sy-erp/licenses/$id': typeof SyErpLicensesIdRoute
-  '/tr-erp/licenses/$id': typeof TrErpLicensesIdRoute
+  '/licenses': typeof LicensesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/audit': typeof AuditRoute
-  '/devices': typeof DevicesRoute
-  '/licenses': typeof LicensesRouteWithChildren
+  '/backups': typeof BackupsRoute
   '/login': typeof LoginRoute
-  '/plans': typeof PlansRoute
   '/settings': typeof SettingsRoute
   '/licenses/$id': typeof LicensesIdRoute
-  '/sy-erp/devices': typeof SyErpDevicesRoute
-  '/sy-erp/licenses': typeof SyErpLicensesRouteWithChildren
-  '/sy-erp/plans': typeof SyErpPlansRoute
-  '/tr-erp/devices': typeof TrErpDevicesRoute
-  '/tr-erp/licenses': typeof TrErpLicensesRouteWithChildren
-  '/tr-erp/plans': typeof TrErpPlansRoute
-  '/sy-erp/': typeof SyErpIndexRoute
-  '/tr-erp/': typeof TrErpIndexRoute
-  '/sy-erp/licenses/$id': typeof SyErpLicensesIdRoute
-  '/tr-erp/licenses/$id': typeof TrErpLicensesIdRoute
+  '/licenses/': typeof LicensesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/audit'
-    | '/devices'
-    | '/licenses'
+    | '/backups'
     | '/login'
-    | '/plans'
     | '/settings'
     | '/licenses/$id'
-    | '/sy-erp/devices'
-    | '/sy-erp/licenses'
-    | '/sy-erp/plans'
-    | '/tr-erp/devices'
-    | '/tr-erp/licenses'
-    | '/tr-erp/plans'
-    | '/sy-erp/'
-    | '/tr-erp/'
-    | '/sy-erp/licenses/$id'
-    | '/tr-erp/licenses/$id'
+    | '/licenses/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/audit'
-    | '/devices'
-    | '/licenses'
+    | '/backups'
     | '/login'
-    | '/plans'
     | '/settings'
     | '/licenses/$id'
-    | '/sy-erp/devices'
-    | '/sy-erp/licenses'
-    | '/sy-erp/plans'
-    | '/tr-erp/devices'
-    | '/tr-erp/licenses'
-    | '/tr-erp/plans'
-    | '/sy-erp'
-    | '/tr-erp'
-    | '/sy-erp/licenses/$id'
-    | '/tr-erp/licenses/$id'
+    | '/licenses'
   id:
     | '__root__'
     | '/'
     | '/audit'
-    | '/devices'
-    | '/licenses'
+    | '/backups'
     | '/login'
-    | '/plans'
     | '/settings'
     | '/licenses/$id'
-    | '/sy-erp/devices'
-    | '/sy-erp/licenses'
-    | '/sy-erp/plans'
-    | '/tr-erp/devices'
-    | '/tr-erp/licenses'
-    | '/tr-erp/plans'
-    | '/sy-erp/'
-    | '/tr-erp/'
-    | '/sy-erp/licenses/$id'
-    | '/tr-erp/licenses/$id'
+    | '/licenses/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuditRoute: typeof AuditRoute
-  DevicesRoute: typeof DevicesRoute
-  LicensesRoute: typeof LicensesRouteWithChildren
+  BackupsRoute: typeof BackupsRoute
   LoginRoute: typeof LoginRoute
-  PlansRoute: typeof PlansRoute
   SettingsRoute: typeof SettingsRoute
-  SyErpDevicesRoute: typeof SyErpDevicesRoute
-  SyErpLicensesRoute: typeof SyErpLicensesRouteWithChildren
-  SyErpPlansRoute: typeof SyErpPlansRoute
-  TrErpDevicesRoute: typeof TrErpDevicesRoute
-  TrErpLicensesRoute: typeof TrErpLicensesRouteWithChildren
-  TrErpPlansRoute: typeof TrErpPlansRoute
-  SyErpIndexRoute: typeof SyErpIndexRoute
-  TrErpIndexRoute: typeof TrErpIndexRoute
+  LicensesIdRoute: typeof LicensesIdRoute
+  LicensesIndexRoute: typeof LicensesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -270,13 +130,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/plans': {
-      id: '/plans'
-      path: '/plans'
-      fullPath: '/plans'
-      preLoaderRoute: typeof PlansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -284,18 +137,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/licenses': {
-      id: '/licenses'
-      path: '/licenses'
-      fullPath: '/licenses'
-      preLoaderRoute: typeof LicensesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/devices': {
-      id: '/devices'
-      path: '/devices'
-      fullPath: '/devices'
-      preLoaderRoute: typeof DevicesRouteImport
+    '/backups': {
+      id: '/backups'
+      path: '/backups'
+      fullPath: '/backups'
+      preLoaderRoute: typeof BackupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/audit': {
@@ -312,149 +158,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tr-erp/': {
-      id: '/tr-erp/'
-      path: '/tr-erp'
-      fullPath: '/tr-erp/'
-      preLoaderRoute: typeof TrErpIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sy-erp/': {
-      id: '/sy-erp/'
-      path: '/sy-erp'
-      fullPath: '/sy-erp/'
-      preLoaderRoute: typeof SyErpIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tr-erp/plans': {
-      id: '/tr-erp/plans'
-      path: '/tr-erp/plans'
-      fullPath: '/tr-erp/plans'
-      preLoaderRoute: typeof TrErpPlansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tr-erp/licenses': {
-      id: '/tr-erp/licenses'
-      path: '/tr-erp/licenses'
-      fullPath: '/tr-erp/licenses'
-      preLoaderRoute: typeof TrErpLicensesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tr-erp/devices': {
-      id: '/tr-erp/devices'
-      path: '/tr-erp/devices'
-      fullPath: '/tr-erp/devices'
-      preLoaderRoute: typeof TrErpDevicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sy-erp/plans': {
-      id: '/sy-erp/plans'
-      path: '/sy-erp/plans'
-      fullPath: '/sy-erp/plans'
-      preLoaderRoute: typeof SyErpPlansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sy-erp/licenses': {
-      id: '/sy-erp/licenses'
-      path: '/sy-erp/licenses'
-      fullPath: '/sy-erp/licenses'
-      preLoaderRoute: typeof SyErpLicensesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sy-erp/devices': {
-      id: '/sy-erp/devices'
-      path: '/sy-erp/devices'
-      fullPath: '/sy-erp/devices'
-      preLoaderRoute: typeof SyErpDevicesRouteImport
+    '/licenses/': {
+      id: '/licenses/'
+      path: '/licenses'
+      fullPath: '/licenses/'
+      preLoaderRoute: typeof LicensesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/licenses/$id': {
       id: '/licenses/$id'
-      path: '/$id'
+      path: '/licenses/$id'
       fullPath: '/licenses/$id'
       preLoaderRoute: typeof LicensesIdRouteImport
-      parentRoute: typeof LicensesRoute
-    }
-    '/tr-erp/licenses/$id': {
-      id: '/tr-erp/licenses/$id'
-      path: '/$id'
-      fullPath: '/tr-erp/licenses/$id'
-      preLoaderRoute: typeof TrErpLicensesIdRouteImport
-      parentRoute: typeof TrErpLicensesRoute
-    }
-    '/sy-erp/licenses/$id': {
-      id: '/sy-erp/licenses/$id'
-      path: '/$id'
-      fullPath: '/sy-erp/licenses/$id'
-      preLoaderRoute: typeof SyErpLicensesIdRouteImport
-      parentRoute: typeof SyErpLicensesRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
-
-interface LicensesRouteChildren {
-  LicensesIdRoute: typeof LicensesIdRoute
-}
-
-const LicensesRouteChildren: LicensesRouteChildren = {
-  LicensesIdRoute: LicensesIdRoute,
-}
-
-const LicensesRouteWithChildren = LicensesRoute._addFileChildren(
-  LicensesRouteChildren,
-)
-
-interface SyErpLicensesRouteChildren {
-  SyErpLicensesIdRoute: typeof SyErpLicensesIdRoute
-}
-
-const SyErpLicensesRouteChildren: SyErpLicensesRouteChildren = {
-  SyErpLicensesIdRoute: SyErpLicensesIdRoute,
-}
-
-const SyErpLicensesRouteWithChildren = SyErpLicensesRoute._addFileChildren(
-  SyErpLicensesRouteChildren,
-)
-
-interface TrErpLicensesRouteChildren {
-  TrErpLicensesIdRoute: typeof TrErpLicensesIdRoute
-}
-
-const TrErpLicensesRouteChildren: TrErpLicensesRouteChildren = {
-  TrErpLicensesIdRoute: TrErpLicensesIdRoute,
-}
-
-const TrErpLicensesRouteWithChildren = TrErpLicensesRoute._addFileChildren(
-  TrErpLicensesRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuditRoute: AuditRoute,
-  DevicesRoute: DevicesRoute,
-  LicensesRoute: LicensesRouteWithChildren,
+  BackupsRoute: BackupsRoute,
   LoginRoute: LoginRoute,
-  PlansRoute: PlansRoute,
   SettingsRoute: SettingsRoute,
-  SyErpDevicesRoute: SyErpDevicesRoute,
-  SyErpLicensesRoute: SyErpLicensesRouteWithChildren,
-  SyErpPlansRoute: SyErpPlansRoute,
-  TrErpDevicesRoute: TrErpDevicesRoute,
-  TrErpLicensesRoute: TrErpLicensesRouteWithChildren,
-  TrErpPlansRoute: TrErpPlansRoute,
-  SyErpIndexRoute: SyErpIndexRoute,
-  TrErpIndexRoute: TrErpIndexRoute,
+  LicensesIdRoute: LicensesIdRoute,
+  LicensesIndexRoute: LicensesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

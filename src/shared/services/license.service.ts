@@ -1,5 +1,5 @@
-import { apiRequest } from "@/lib/api-client";
-import type { License } from "@/lib/types";
+import { apiRequest } from "@/shared/api/api-client";
+import type { License } from "@/shared/types";
 
 const refreshEvents = new EventTarget();
 

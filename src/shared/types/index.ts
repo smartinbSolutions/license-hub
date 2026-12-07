@@ -1,3 +1,5 @@
+import type { Edition } from "@/shared/config/editions";
+
 export type LicenseStatus = "active" | "inactive" | "expired" | "revoked";
 
 export interface Activation {
@@ -13,9 +15,8 @@ export interface License {
   licenseKey: string;
   customerName: string;
   customerEmail: string;
-  planId: string;
-  planName?: string;
   status: LicenseStatus;
+  edition: Edition;
   maxDevices: number;
   startsAt: string;
   perpetual: boolean;
@@ -23,26 +24,10 @@ export interface License {
   notes?: string;
   activations: Activation[];
   features: string[];
-  cloudBackupRetentionDays?: number;
   createdAt: string;
   updatedAt: string;
   createdBy?: string;
   updatedBy?: string;
-}
-
-export interface Plan {
-  id: string;
-  name: string;
-  maxDevices: number;
-  perpetual: boolean;
-  durationDays: number | null;
-  price: number;
-  currency: string;
-  features: string[];
-  cloudBackupRetentionDays?: number;
-  status: "active" | "inactive";
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface AuditLog {
@@ -69,4 +54,15 @@ export interface ActivationAttempt {
   failureReason?: string;
   createdAt: string;
   ipAddress?: string;
+}
+
+export interface CloudBackup {
+  id: string;
+  licenseId: string;
+  licenseKey: string;
+  product: string;
+  deviceHash: string;
+  fileName: string;
+  sizeBytes: number;
+  uploadedAt: string;
 }
