@@ -63,8 +63,8 @@ export function ChangeEditionDialog({ license, onOpenChange, onSubmit }: Props) 
             ))}
           </div>
           <p className="rounded-md bg-muted/60 p-3 text-xs text-muted-foreground">
-            The change takes effect when the customer enters the license key again in the app.
-            Until then their device keeps the old edition.
+            The change takes effect when the customer enters the license key again in the app. Until
+            then their device keeps the old edition.
           </p>
         </div>
         <DialogFooter>

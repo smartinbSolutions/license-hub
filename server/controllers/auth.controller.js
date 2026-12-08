@@ -14,10 +14,12 @@ export const logout = async (req, res) => {
   res.status(204).send();
 };
 
-export const requestPasswordReset = async (req, res) => {
-  res.json(await auth.requestPasswordReset(req.body?.email));
-};
-
-export const resetPassword = async (req, res) => {
-  res.json(await auth.resetPassword(req.body?.token, req.body?.password));
+export const changePassword = async (req, res) => {
+  res.json(
+    await auth.changeOwnPassword({
+      token: bearerToken(req),
+      currentPassword: req.body?.currentPassword,
+      newPassword: req.body?.newPassword,
+    }),
+  );
 };

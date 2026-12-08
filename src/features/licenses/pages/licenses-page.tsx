@@ -4,20 +4,58 @@ import type { License, LicenseStatus } from "@/shared/types";
 import { Card } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/components/ui/dropdown-menu";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/shared/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
 import { EditionBadge } from "@/shared/components/edition-badge";
 import { StatusBadge } from "@/shared/components/status-badge";
 import type { Edition } from "@/shared/config/editions";
-import { Copy, MoreHorizontal, Plus, Pencil, Trash2, Power, RotateCcw, Eye, Search, KeyRound, Layers } from "lucide-react";
+import {
+  Copy,
+  MoreHorizontal,
+  Plus,
+  Pencil,
+  Trash2,
+  Power,
+  RotateCcw,
+  Eye,
+  Search,
+  KeyRound,
+  Layers,
+} from "lucide-react";
 import { toast } from "sonner";
 import { copyToClipboard } from "@/shared/lib/license-utils";
 import { LicenseFormDialog } from "@/features/licenses/components/license-form-dialog";
 import { ChangeEditionDialog } from "@/features/licenses/components/change-edition-dialog";
 import { format } from "date-fns";
-import { createLicense, deleteLicense, resetLicenseDevices, subscribeToLicenses, updateLicense } from "@/shared/services/license.service";
-
+import {
+  createLicense,
+  deleteLicense,
+  resetLicenseDevices,
+  subscribeToLicenses,
+  updateLicense,
+} from "@/shared/services/license.service";
 
 export function LicensesPage() {
   const navigate = useNavigate();
@@ -141,9 +179,7 @@ export function LicensesPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Licenses</h1>
-          <p className="text-sm text-muted-foreground">
-            Issue and manage license keys.
-          </p>
+          <p className="text-sm text-muted-foreground">Issue and manage license keys.</p>
         </div>
         <Button onClick={openCreate} className="gap-1.5">
           <Plus className="h-4 w-4" /> Create license

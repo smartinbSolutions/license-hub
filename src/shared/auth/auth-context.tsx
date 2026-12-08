@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { API_BASE_URL } from "@/shared/api/api-config";
 
 export interface AdminUser {
@@ -12,6 +6,7 @@ export interface AdminUser {
   email: string;
   name: string;
   role: string;
+  mustChangePassword: boolean;
 }
 
 interface AuthContextValue {
@@ -20,8 +15,7 @@ interface AuthContextValue {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  resetPassword: (email: string) => Promise<{ resetToken?: string }>;
-  confirmPasswordReset: (token: string, password: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 const tokenKey = "posLicenseAdminToken";
@@ -106,17 +100,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(null);
       setUser(null);
     },
-    resetPassword: async (email) => {
-      return authRequest<{ ok: boolean; resetToken?: string }>("/api/auth/request-password-reset", {
-        method: "POST",
-        body: JSON.stringify({ email }),
-      });
-    },
-    confirmPasswordReset: async (resetToken, password) => {
-      await authRequest<{ ok: boolean }>("/api/auth/reset-password", {
-        method: "POST",
-        body: JSON.stringify({ token: resetToken, password }),
-      });
+    changePassword: async (currentPassword, newPassword) => {
+      const result = await authRequest<{ user: AdminUser }>(
+        "/api/auth/change-password",
+        { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) },
+        getStoredAdminToken(),
+      );
+      setUser(result.user);
     },
   };
 

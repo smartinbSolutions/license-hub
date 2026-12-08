@@ -7,5 +7,4 @@ export const authRouter = Router();
 authRouter.get("/me", asyncHandler(controller.me));
 authRouter.post("/login", asyncHandler(controller.login));
 authRouter.post("/logout", asyncHandler(controller.logout));
-authRouter.post("/request-password-reset", asyncHandler(controller.requestPasswordReset));
-authRouter.post("/reset-password", asyncHandler(controller.resetPassword));
+authRouter.post("/change-password", asyncHandler(controller.changePassword));

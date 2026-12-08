@@ -5,6 +5,7 @@ import { activationAttemptRouter, auditLogRouter } from "./activity.routes.js";
 import { authRouter } from "./auth.routes.js";
 import { backupAdminRouter, backupRouter } from "./backup.routes.js";
 import { licenseRouter } from "./license.routes.js";
+import { userRouter } from "./user.routes.js";
 
 export const apiRouter = Router();
 
@@ -20,3 +21,4 @@ apiRouter.use("/licenses", requireAdmin, licenseRouter);
 apiRouter.use("/audit-logs", requireAdmin, auditLogRouter);
 apiRouter.use("/activation-attempts", requireAdmin, activationAttemptRouter);
 apiRouter.use("/admin/backups", requireAdmin, backupAdminRouter);
+apiRouter.use("/admin/users", requireAdmin, userRouter);

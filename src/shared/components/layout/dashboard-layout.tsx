@@ -9,6 +9,7 @@ import {
   Loader2,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { ForcePasswordChange } from "@/features/auth/components/force-password-change";
 import { useAuth } from "@/shared/auth/auth-context";
 import { useEffect } from "react";
 import {
@@ -59,6 +60,8 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
     );
   }
 
+  if (user.mustChangePassword) return <ForcePasswordChange />;
+
   const initials = (user.email ?? "A").slice(0, 2).toUpperCase();
 
   return (
@@ -93,7 +96,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
                       <Link
                         to={item.to as never}
                         className={
-                          "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors " +
+                          "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors " +
                           (active
                             ? "bg-accent text-accent-foreground"
                             : "text-muted-foreground hover:bg-accent/60 hover:text-foreground")
@@ -149,7 +152,7 @@ export function DashboardLayout({ children }: { children?: React.ReactNode }) {
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-        <main className="p-4 md:p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-7xl p-4 md:p-6 lg:p-8 2xl:px-10 2xl:py-10">
           <Outlet />
           {children}
         </main>

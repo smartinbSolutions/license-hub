@@ -78,6 +78,16 @@ function describeAdminAction(log: AuditLog) {
       return "All devices reset";
     case "backup.deleted":
       return "Backup deleted";
+    case "user.created":
+      return `User added: ${log.metadata?.email ?? ""}`;
+    case "user.password_reset":
+      return `Password reset for ${log.metadata?.email ?? "a user"}`;
+    case "user.deactivated":
+      return `User deactivated: ${log.metadata?.email ?? ""}`;
+    case "user.activated":
+      return `User activated: ${log.metadata?.email ?? ""}`;
+    case "user.deleted":
+      return `User removed: ${log.metadata?.email ?? ""}`;
     default:
       return log.action;
   }

@@ -202,7 +202,9 @@ export function LicenseDetailPage() {
           <CardTitle className="text-base">History</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {events.length === 0 && <div className="text-sm text-muted-foreground">No events yet.</div>}
+          {events.length === 0 && (
+            <div className="text-sm text-muted-foreground">No events yet.</div>
+          )}
           {events.map((e) => (
             <div key={e.id} className="flex items-start gap-3 text-sm">
               <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary" />

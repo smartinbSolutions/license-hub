@@ -5,11 +5,10 @@ import { badRequest, forbidden } from "../utils/errors.js";
 import { generateId, now } from "../utils/ids.js";
 
 const SESSION_DAYS = 7;
-const RESET_MINUTES = 30;
 
 const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
 
-function hashPassword(password, salt = randomBytes(16).toString("hex")) {
+export function hashPassword(password, salt = randomBytes(16).toString("hex")) {
   return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 }
 
@@ -27,6 +26,7 @@ const publicAdmin = (user) => ({
   email: user.email,
   name: user.name,
   role: user.role,
+  mustChangePassword: Boolean(user.mustChangePassword),
 });
 
 // Creates the first admin when there is none. Without ADMIN_PASSWORD a random
@@ -59,6 +59,7 @@ export async function login(email, password) {
   if (!user || !verifyPassword(password, user.passwordHash)) {
     throw forbidden("Invalid email or password");
   }
+  if (user.disabled) throw forbidden("This account is deactivated");
 
   const token = randomBytes(32).toString("hex");
   await adminSessions.insertOne({
@@ -85,51 +86,30 @@ export async function getUserByToken(token) {
   if (!session) return null;
 
   const user = await adminUsers.findOne({ id: session.userId });
-  return user ? publicAdmin(user) : null;
+  return user && !user.disabled ? publicAdmin(user) : null;
 }
 
-// The reset token is never sent back to the caller: whoever asks is not
-// proven to be the admin. Until the server can send email, it is printed in
-// the server log for whoever runs the server.
-export async function requestPasswordReset(email) {
-  const { adminUsers, adminPasswordResets } = await getCollections();
-  const user = await adminUsers.findOne({ email: normalizeEmail(email) });
+// Signed-in users change their own password here. Their other sessions end;
+// the current one stays. A temporary password (new user, reset) must go
+// through this before anything else works.
+export async function changeOwnPassword({ token, currentPassword, newPassword }) {
+  const { adminUsers, adminSessions } = await getCollections();
 
-  if (user) {
-    const token = randomBytes(24).toString("hex");
-    await adminPasswordResets.insertOne({
-      token,
-      userId: user.id,
-      used: false,
-      createdAt: new Date(),
-      expiresAt: new Date(Date.now() + RESET_MINUTES * 60_000),
-    });
-    console.log(`Password reset token for ${user.email}: ${token}`);
+  const session = await adminSessions.findOne({ token, expiresAt: { $gt: new Date() } });
+  const user = session && (await adminUsers.findOne({ id: session.userId }));
+  if (!user) throw forbidden("Admin login required");
+
+  if (!verifyPassword(currentPassword, user.passwordHash)) {
+    throw forbidden("Current password is wrong");
   }
-
-  return { ok: true };
-}
-
-export async function resetPassword(token, password) {
-  if (!token || !password || String(password).length < 8) {
-    throw badRequest("Reset token and an 8+ character password are required");
-  }
-
-  const { adminUsers, adminPasswordResets, adminSessions } = await getCollections();
-  const reset = await adminPasswordResets.findOne({
-    token,
-    used: false,
-    expiresAt: { $gt: new Date() },
-  });
-  if (!reset) throw forbidden("Invalid or expired reset token");
+  if (String(newPassword || "").length < 8) throw badRequest("Use at least 8 characters");
+  if (newPassword === currentPassword) throw badRequest("Choose a different password");
 
   await adminUsers.updateOne(
-    { id: reset.userId },
-    { $set: { passwordHash: hashPassword(password), updatedAt: now() } },
+    { id: user.id },
+    { $set: { passwordHash: hashPassword(newPassword), mustChangePassword: false, updatedAt: now() } },
   );
-  await adminPasswordResets.updateOne({ token }, { $set: { used: true } });
-  // A new password signs the admin out everywhere.
-  await adminSessions.deleteMany({ userId: reset.userId });
+  await adminSessions.deleteMany({ userId: user.id, token: { $ne: token } });
 
-  return { ok: true };
+  return { user: publicAdmin({ ...user, mustChangePassword: false }) };
 }

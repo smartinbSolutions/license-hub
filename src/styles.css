@@ -67,7 +67,7 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --background: oklch(0.985 0.005 250);
   --foreground: oklch(0.18 0.03 265);
   --card: oklch(1 0 0);
@@ -146,8 +146,42 @@
     border-color: var(--color-border);
   }
 
+  /* Larger screens get a proportionally larger base size: all rem-based
+     spacing, text and controls scale together. */
+  html {
+    font-size: 15px;
+  }
+  @media (min-width: 1536px) {
+    html {
+      font-size: 16.5px;
+    }
+  }
+  @media (min-width: 2000px) {
+    html {
+      font-size: 18px;
+    }
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings:
+      "cv11" 1,
+      "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  /* Digits line up in columns. */
+  table {
+    font-variant-numeric: tabular-nums;
   }
 }

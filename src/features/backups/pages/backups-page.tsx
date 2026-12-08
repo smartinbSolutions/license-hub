@@ -102,7 +102,10 @@ export function BackupsPage() {
                 className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/40"
               >
                 <ChevronRight
-                  className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-90")}
+                  className={cn(
+                    "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+                    expanded && "rotate-90",
+                  )}
                 />
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium">{g.customerName || "Unknown customer"}</div>
@@ -124,7 +127,9 @@ export function BackupsPage() {
           );
         })}
         {!loading && rows.length === 0 && (
-          <div className="px-4 py-16 text-center text-sm text-muted-foreground">No backups yet.</div>
+          <div className="px-4 py-16 text-center text-sm text-muted-foreground">
+            No backups yet.
+          </div>
         )}
       </Card>
     </div>

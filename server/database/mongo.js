@@ -23,7 +23,6 @@ export async function getCollections() {
     activationAttempts: db.collection("activationAttempts"),
     adminUsers: db.collection("adminUsers"),
     adminSessions: db.collection("adminSessions"),
-    adminPasswordResets: db.collection("adminPasswordResets"),
     cloudBackups: db.collection("cloudBackups"),
   };
 }
@@ -41,8 +40,6 @@ export async function ensureIndexes() {
     c.adminUsers.createIndex({ email: 1 }, { unique: true }),
     c.adminSessions.createIndex({ token: 1 }, { unique: true }),
     c.adminSessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
-    c.adminPasswordResets.createIndex({ token: 1 }, { unique: true }),
-    c.adminPasswordResets.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     c.cloudBackups.createIndex({ id: 1 }, { unique: true }),
     c.cloudBackups.createIndex({ licenseKey: 1, deviceHash: 1, uploadedAt: -1 }),
   ]);

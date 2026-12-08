@@ -72,7 +72,9 @@ export function BackupList({
             <tr key={b.id} className="border-t border-border">
               <td className="px-4 py-2">{format(new Date(b.uploadedAt), "MMM d, yyyy HH:mm")}</td>
               <td className="px-3 py-2">
-                {b.deviceName || <span className="font-mono text-xs">{shortHash(b.deviceHash)}</span>}
+                {b.deviceName || (
+                  <span className="font-mono text-xs">{shortHash(b.deviceHash)}</span>
+                )}
               </td>
               <td className="px-3 py-2 text-muted-foreground">{formatSize(b.sizeBytes)}</td>
               <td className="px-3 py-2">
