@@ -10,13 +10,16 @@ import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { subscribeToLicense, updateLicense } from "@/shared/services/license.service";
 import { listAuditLogs } from "@/shared/services/activity.service";
-import type { AuditLog, License } from "@/shared/types";
+import type { AuditLog, CloudBackup, License } from "@/shared/types";
+import { listBackups } from "@/shared/services/backup.service";
+import { BackupList } from "@/features/backups/components/backup-list";
 
 export function LicenseDetailPage() {
   const { id } = useParams({ from: "/licenses/$id" });
   const navigate = useNavigate();
   const [license, setLicense] = useState<License | null>(null);
   const [events, setEvents] = useState<AuditLog[]>([]);
+  const [backups, setBackups] = useState<CloudBackup[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -40,6 +43,16 @@ export function LicenseDetailPage() {
         toast.error(error instanceof Error ? error.message : "Unable to load license events"),
       );
   }, [id]);
+
+  function loadBackups() {
+    listBackups(id)
+      .then(setBackups)
+      .catch((error) =>
+        toast.error(error instanceof Error ? error.message : "Unable to load backups"),
+      );
+  }
+
+  useEffect(loadBackups, [id]);
 
   if (!license) {
     return (
@@ -172,6 +185,17 @@ export function LicenseDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {license.edition === "extra" && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Cloud backups</CardTitle>
+          </CardHeader>
+          <CardContent className="px-0">
+            <BackupList backups={backups} onChanged={loadBackups} />
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader className="pb-2">

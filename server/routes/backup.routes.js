@@ -23,4 +23,5 @@ export const backupAdminRouter = Router();
 
 backupAdminRouter.get("/", asyncHandler(controller.adminList));
 backupAdminRouter.get("/usage", asyncHandler(controller.adminUsage));
+backupAdminRouter.get("/:id/download", asyncHandler(controller.adminDownload));
 backupAdminRouter.delete("/:id", asyncHandler(controller.adminRemove));

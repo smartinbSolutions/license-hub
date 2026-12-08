@@ -62,6 +62,8 @@ export interface CloudBackup {
   licenseKey: string;
   product: string;
   deviceHash: string;
+  deviceName: string;
+  customerName: string;
   fileName: string;
   sizeBytes: number;
   uploadedAt: string;

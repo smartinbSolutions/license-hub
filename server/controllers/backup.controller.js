@@ -31,14 +31,21 @@ export const download = async (req, res) => {
     backupId: req.params.backupId,
   });
 
-  if (!fs.existsSync(record.filePath)) return res.status(404).json({ error: "backup_file_missing" });
-  res.download(record.filePath, record.fileName);
+  const filePath = backups.backupFilePath(record);
+  if (!fs.existsSync(filePath)) return res.status(404).json({ error: "backup_file_missing" });
+  res.download(filePath, record.fileName);
 };
 
 /* ---- called by the dashboard (admin login) ---- */
 
 export const adminList = async (req, res) =>
   res.json({ backups: await backups.listBackupsForAdmin({ licenseId: req.query.licenseId }) });
+
+export const adminDownload = async (req, res) => {
+  const { filePath, downloadName } = await backups.getBackupFileForAdmin({ id: req.params.id });
+  if (!fs.existsSync(filePath)) return res.status(404).json({ error: "The file is not on this server's disk" });
+  res.download(filePath, downloadName);
+};
 
 export const adminUsage = async (req, res) =>
   res.json(await backups.getStorageUsage({ licenseKey: req.query.licenseKey }));

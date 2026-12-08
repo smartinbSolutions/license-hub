@@ -1,26 +1,28 @@
 import { Card } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
-import { Button } from "@/shared/components/ui/button";
-import GlobalDeleteModal from "@/shared/components/ui/global-delete-modal";
-import { Search, Trash2 } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { format } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import type { CloudBackup } from "@/shared/types";
-import { deleteBackup, listBackups } from "@/shared/services/backup.service";
-import { shortHash } from "@/shared/lib/license-utils";
+import { listBackups } from "@/shared/services/backup.service";
+import { cn } from "@/shared/lib/utils";
+import { BackupList, formatSize } from "@/features/backups/components/backup-list";
 
-function formatSize(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+interface Group {
+  licenseId: string;
+  licenseKey: string;
+  customerName: string;
+  backups: CloudBackup[];
+  totalBytes: number;
+  lastAt: string;
 }
 
 export function BackupsPage() {
   const [q, setQ] = useState("");
   const [backups, setBackups] = useState<CloudBackup[]>([]);
   const [loading, setLoading] = useState(true);
-  const [toDelete, setToDelete] = useState<CloudBackup | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -36,37 +38,44 @@ export function BackupsPage() {
     void load();
   }, []);
 
+  // One group per customer; backups arrive newest first.
+  const groups = useMemo(() => {
+    const map = new Map<string, Group>();
+    for (const b of backups) {
+      const g = map.get(b.licenseId) ?? {
+        licenseId: b.licenseId,
+        licenseKey: b.licenseKey,
+        customerName: b.customerName,
+        backups: [],
+        totalBytes: 0,
+        lastAt: b.uploadedAt,
+      };
+      g.backups.push(b);
+      g.totalBytes += b.sizeBytes;
+      map.set(b.licenseId, g);
+    }
+    return [...map.values()].sort((a, b) => +new Date(b.lastAt) - +new Date(a.lastAt));
+  }, [backups]);
+
   const rows = useMemo(() => {
     const v = q.trim().toLowerCase();
-    if (!v) return backups;
-    return backups.filter(
-      (b) => b.licenseKey.toLowerCase().includes(v) || b.fileName.toLowerCase().includes(v),
+    if (!v) return groups;
+    return groups.filter(
+      (g) =>
+        g.customerName.toLowerCase().includes(v) ||
+        g.licenseKey.toLowerCase().includes(v) ||
+        g.backups.some((b) => b.deviceName.toLowerCase().includes(v)),
     );
-  }, [backups, q]);
+  }, [groups, q]);
 
   const totalBytes = useMemo(() => backups.reduce((sum, b) => sum + b.sizeBytes, 0), [backups]);
-
-  async function confirmDelete() {
-    if (!toDelete) return;
-    setDeleting(true);
-    try {
-      await deleteBackup(toDelete.id);
-      toast.success("Backup deleted");
-      setToDelete(null);
-      await load();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete backup");
-    } finally {
-      setDeleting(false);
-    }
-  }
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Cloud backups</h1>
         <p className="text-sm text-muted-foreground">
-          {backups.length} backups, {formatSize(totalBytes)} stored. Shared by every product.
+          {groups.length} customers, {backups.length} backups, {formatSize(totalBytes)} stored.
         </p>
       </div>
 
@@ -75,65 +84,49 @@ export function BackupsPage() {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             className="pl-8"
-            placeholder="Search by license key or file name"
+            placeholder="Search by customer, license key or computer name"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
       </Card>
 
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="border-b border-border bg-muted/40 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">License key</th>
-                <th className="px-3 py-2.5 font-medium">Device</th>
-                <th className="px-3 py-2.5 font-medium">File</th>
-                <th className="px-3 py-2.5 font-medium">Size</th>
-                <th className="px-3 py-2.5 font-medium">Uploaded</th>
-                <th className="w-12 px-3 py-2.5"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((b) => (
-                <tr key={b.id} className="border-b border-border last:border-0">
-                  <td className="px-4 py-2.5 font-mono text-xs">{b.licenseKey}</td>
-                  <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
-                    {shortHash(b.deviceHash)}
-                  </td>
-                  <td className="px-3 py-2.5 text-muted-foreground">{b.fileName}</td>
-                  <td className="px-3 py-2.5">{formatSize(b.sizeBytes)}</td>
-                  <td className="px-3 py-2.5 text-muted-foreground">
-                    {format(new Date(b.uploadedAt), "MMM d, yyyy HH:mm")}
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <Button variant="ghost" size="icon" onClick={() => setToDelete(b)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-              {!loading && rows.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                    No backups yet.
-                  </td>
-                </tr>
+      <Card className="overflow-hidden p-0">
+        {rows.map((g) => {
+          const expanded = open === g.licenseId;
+          return (
+            <div key={g.licenseId} className="border-b border-border last:border-0">
+              <button
+                type="button"
+                onClick={() => setOpen(expanded ? null : g.licenseId)}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/40"
+              >
+                <ChevronRight
+                  className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-90")}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium">{g.customerName || "Unknown customer"}</div>
+                  <div className="font-mono text-[11px] text-muted-foreground">{g.licenseKey}</div>
+                </div>
+                <div className="text-right text-xs text-muted-foreground">
+                  <div>
+                    {g.backups.length} backups, {formatSize(g.totalBytes)}
+                  </div>
+                  <div>Last {formatDistanceToNow(new Date(g.lastAt), { addSuffix: true })}</div>
+                </div>
+              </button>
+              {expanded && (
+                <div className="border-t border-border bg-muted/20">
+                  <BackupList backups={g.backups} onChanged={load} />
+                </div>
               )}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          );
+        })}
+        {!loading && rows.length === 0 && (
+          <div className="px-4 py-16 text-center text-sm text-muted-foreground">No backups yet.</div>
+        )}
       </Card>
-
-      <GlobalDeleteModal
-        open={Boolean(toDelete)}
-        onOpenChange={(open) => !open && setToDelete(null)}
-        onDelete={confirmDelete}
-        loading={deleting}
-        title="Delete backup"
-        description="This permanently deletes the backup file. The customer can upload a new one tomorrow."
-      />
     </div>
   );
 }

@@ -13,6 +13,10 @@ import { withoutMongoId } from "../utils/mongo.js";
 
 const safeSegment = (value) => String(value).replace(/[^a-zA-Z0-9._-]/g, "_");
 
+// Records keep only the short path (license/device/file); the storage folder
+// is added here, so the folder can move without breaking any record.
+export const backupFilePath = (record) => path.join(env.backupDir, record.relativePath);
+
 function startOfUtcDay(date) {
   const d = new Date(date);
   d.setUTCHours(0, 0, 0, 0);
@@ -55,7 +59,7 @@ async function deleteRecords(records) {
 
   for (const record of records) {
     // A missing file must not block cleaning up its record.
-    await fs.unlink(record.filePath).catch(() => {});
+    await fs.unlink(backupFilePath(record)).catch(() => {});
   }
   if (records.length > 0) {
     await cloudBackups.deleteMany({ id: { $in: records.map((record) => record.id) } });
@@ -91,11 +95,10 @@ export async function uploadBackup({ licenseKey, deviceHash, fileBuffer, origina
     throw tooLarge("storage_quota_exceeded");
   }
 
-  const dir = path.join(env.backupDir, safeSegment(license.id), safeSegment(deviceHash));
-  await fs.mkdir(dir, { recursive: true });
-
   const fileName = `${now().replace(/[:.]/g, "-")}-${safeSegment(originalFileName || "backup.db")}`;
-  const filePath = path.join(dir, fileName);
+  const relativePath = `${safeSegment(license.id)}/${safeSegment(deviceHash)}/${fileName}`;
+  const filePath = path.join(env.backupDir, relativePath);
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, fileBuffer);
 
   const record = {
@@ -105,7 +108,7 @@ export async function uploadBackup({ licenseKey, deviceHash, fileBuffer, origina
     product: license.product ?? "pos",
     deviceHash,
     fileName,
-    filePath,
+    relativePath,
     sizeBytes: fileBuffer.length,
     uploadedAt: now(),
   };
@@ -123,36 +126,39 @@ export async function uploadBackup({ licenseKey, deviceHash, fileBuffer, origina
   };
 }
 
-// Most recent first; what the app's restore screen shows.
+const deviceNameOf = (license, deviceHash) =>
+  (license.activations ?? []).find((a) => a.deviceHash === deviceHash)?.deviceName ?? "";
+
+// Most recent first; what the app's restore screen shows. Every activated
+// device of the license can see the license's backups, so a customer who
+// changes computers can still restore.
 export async function listBackups({ licenseKey, deviceHash }) {
   const license = await resolveLicense({ licenseKey, deviceHash });
   const { cloudBackups } = await getCollections();
 
   const records = await cloudBackups
-    .find({ licenseKey: license.licenseKey, deviceHash })
+    .find({ licenseKey: license.licenseKey })
     .sort({ uploadedAt: -1 })
     .toArray();
 
-  return records.map(({ id, fileName, sizeBytes, uploadedAt }) => ({
+  return records.map(({ id, fileName, sizeBytes, uploadedAt, deviceHash: from }) => ({
     id,
     fileName,
     sizeBytes,
     uploadedAt,
+    deviceHash: from,
+    deviceName: deviceNameOf(license, from),
   }));
 }
 
-// The record for one backup, only if this license and device own it.
+// The record for one backup, only if it belongs to this license.
 export async function getBackupForDownload({ licenseKey, deviceHash, backupId }) {
   if (!backupId) throw badRequest("missing_fields");
 
   const license = await resolveLicense({ licenseKey, deviceHash });
   const { cloudBackups } = await getCollections();
 
-  const record = await cloudBackups.findOne({
-    id: backupId,
-    licenseKey: license.licenseKey,
-    deviceHash,
-  });
+  const record = await cloudBackups.findOne({ id: backupId, licenseKey: license.licenseKey });
   if (!record) throw notFound("backup_not_found");
 
   return record;
@@ -160,13 +166,48 @@ export async function getBackupForDownload({ licenseKey, deviceHash, backupId })
 
 /* ---------------- admin (dashboard) ---------------- */
 
+// Customer and computer names come from the license, so the dashboard never
+// has to show hashes.
 export async function listBackupsForAdmin({ licenseId } = {}) {
-  const { cloudBackups } = await getCollections();
+  const { cloudBackups, licenses } = await getCollections();
   const records = await cloudBackups
-    .find(licenseId ? { licenseId } : {}, { sort: { uploadedAt: -1 }, limit: 500 })
+    .find(licenseId ? { licenseId } : {}, { sort: { uploadedAt: -1 }, limit: 1000 })
     .toArray();
 
-  return records.map(({ _id, filePath, ...rest }) => rest);
+  const owners = new Map(
+    (await licenses.find({ id: { $in: [...new Set(records.map((r) => r.licenseId))] } }).toArray()).map(
+      (l) => [l.id, l],
+    ),
+  );
+
+  return records.map(({ _id, relativePath, ...rest }) => {
+    const license = owners.get(rest.licenseId);
+    return {
+      ...rest,
+      customerName: license?.customerName ?? "",
+      deviceName: license ? deviceNameOf(license, rest.deviceHash) : "",
+    };
+  });
+}
+
+// File to hand to the customer, named "Customer_Computer_2026-12-08.db".
+export async function getBackupFileForAdmin({ id }) {
+  const { cloudBackups, licenses } = await getCollections();
+  const record = await cloudBackups.findOne({ id });
+  if (!record) throw notFound("backup_not_found");
+
+  const license = await licenses.findOne({ id: record.licenseId });
+  const clean = (value) => String(value ?? "").trim().replace(/[\\/:*?"<>|\s]+/g, "_");
+  const parts = [
+    clean(license?.customerName),
+    clean(license ? deviceNameOf(license, record.deviceHash) : ""),
+    record.uploadedAt.slice(0, 10),
+  ].filter(Boolean);
+
+  return {
+    filePath: backupFilePath(record),
+    downloadName: `${parts.join("_")}${path.extname(record.fileName) || ".db"}`,
+  };
 }
 
 export async function getStorageUsage({ licenseKey }) {
